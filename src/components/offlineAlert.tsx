@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Alert from "./Alert";
+import ErrorAlert from "./Alert";
 
 export default function OfflineAlert() {
+  const error = {
+    moviesError: "",
+    genresError: "",
+    networkError: "нема инета",
+  };
   const [isOffline, setIsOffline] = useState(false);
   useEffect(() => {
     const alert = () => {
@@ -19,7 +24,7 @@ export default function OfflineAlert() {
     };
   }, []);
   if (isOffline) {
-    return <Alert error="Нема инета" />;
+    return <ErrorAlert error={error} />; //"Нема инета" />;
   }
   return null;
 }

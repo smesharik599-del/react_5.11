@@ -1,25 +1,47 @@
+"use client";
+
 import { Card, Tag } from "antd";
 import { format } from "date-fns";
 
+import Pagination from "antd";
+import { useState } from "react";
 import styles from "./MovieCard.module.css";
 import { Shorted } from "@/lib/disc-edit";
 
+// type MovieCardProps = {
+//   film: {
+//     id: number;
+//     title: string;
+//     overview: string;
+//     release_date: string;
+//     poster_path: string | null;
+//     vote_average: number;
+//     filmgenre: (string | undefined)[];
+//     posterURL: string;
+//   };
+// };
+
 type MovieCardProps = {
-  film: {
-    id: number;
-    title: string;
-    overview: string;
-    release_date: string;
-    poster_path: string | null;
-    vote_average: number;
-    filmgenre: (string | undefined)[];
-    posterURL: string;
-  };
+  id: number;
+  title: string;
+  overview: string;
+  release_date: string;
+  poster_path: string | null;
+  vote_average: number;
+  filmgenre: (string | undefined)[];
+  posterURL: string;
+};
+type MovieCard = {
+  film: MovieCardProps;
 };
 
-export default function MovieCard({ film }: MovieCardProps) {
+export default function MovieCard({ film }: MovieCard) {
   return (
-    <Card className={styles.card} styles={{ body: { padding: 0 } }}>
+    <Card
+      key={film.id}
+      className={styles.card}
+      styles={{ body: { padding: 0 } }}
+    >
       <div className={styles.cardBody}>
         <div className={styles.posterWrapper}>
           {film.posterURL ? (
