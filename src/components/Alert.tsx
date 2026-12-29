@@ -1,5 +1,4 @@
 "use client";
-
 interface Error {
   error: {
     moviesError: string;

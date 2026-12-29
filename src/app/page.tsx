@@ -3,8 +3,6 @@
 import MovieCard from "@/components/MovieCard/MovieCard";
 import styles from "@/components/MovieCard/MovieCard.module.css";
 import ErrorAlert from "@/components/Alert";
-import { th } from "date-fns/locale";
-import { randomUUID } from "crypto";
 import { useMemo, useState, useEffect } from "react";
 import Pagination from "@/components/pagination";
 import Loading from "./loading";
@@ -52,9 +50,7 @@ export default function Home() {
   // if (!apiKey) {
   //   throw new Error("Нет ключа");
   // }
-  const [page, setPage] = useState(1);
   const pageLimit = 10;
-  const offSet = (page - 1) * pageLimit;
   // const genresUrl = new URL("https://api.themoviedb.org/3/genre/movie/list");
   // genresUrl.searchParams.set("api_key", apiKey);
 
@@ -91,23 +87,30 @@ export default function Home() {
     genresError: "",
     networkError: "",
   });
-  const [filmssearch, setFilmsSearch] = useState("");
+  const [query, setQuery] = useState({ filmssearch: "", page: 1 });
   const [isLoading, setLoading] = useState(false);
+
   const debounceSearch = useMemo(
     () =>
       debounce((tt: string) => {
-        setFilmsSearch(tt);
+        setQuery({ filmssearch: tt, page: 1 });
       }, 500),
     [],
   );
+
   const onChange = (e: string) => {
     setValue(e);
     debounceSearch(e);
   };
+
   // Разбить на хуки и утилиты
   useEffect(() => {
     async function IDK() {
-      const moviesResult = await FilmApi(page, filmssearch, setLoading);
+      const moviesResult = await FilmApi(
+        query.page,
+        query.filmssearch,
+        setLoading,
+      );
 
       const genresResult = await GenreApi();
       let moviesData: MovieSearchResponse = {
@@ -125,7 +128,7 @@ export default function Home() {
       if (typeof genresResult != "string") {
         genresData = await genresResult.json();
       } else {
-        setError((prev) => ({ ...prev, genreError: genresResult }));
+        setError((prev) => ({ ...prev, genresError: genresResult }));
       }
 
       const filmsWithGenres = moviesData.results.map((film) => {
@@ -143,15 +146,20 @@ export default function Home() {
           : "";
         return { ...film, posterURL };
       });
-      const totalItems = Array.from(filmsWithPosters, (film, i) => i + 1);
-      const totalPages = Math.ceil(Math.max(...totalItems) / pageLimit);
-      const pageItems = totalItems.slice(offSet, pageLimit * page);
+
       setFilms(moviesData);
+      if (!filmsWithPosters) {
+        setError((prev) => ({
+          ...prev,
+          moviesError: "Нет фильмов по данному запросу",
+        }));
+      }
       setFilmswithall(filmsWithPosters);
       setAllPages(moviesData.total_pages);
     }
     IDK();
-  }, [page, filmssearch]);
+  }, [query]);
+
   //     const moviesResult = await FilmApi(page);
 
   //     const genresResult = await GenreApi();
@@ -206,7 +214,11 @@ export default function Home() {
         ) : (
           filmswihtall.map((film) => <MovieCard key={film.id} film={film} />)
         )}
-        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        <Pagination
+          page={query.page}
+          totalPages={totalPages}
+          onChange={(page) => setQuery((prev) => ({ ...prev, page }))}
+        />
       </section>
     </main>
   );
